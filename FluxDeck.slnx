@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="FluxDeck.vcxproj" Id="7e17f3ec-93c6-4b24-a389-8d02788f126d" />
+</Solution>

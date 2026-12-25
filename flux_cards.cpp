@@ -2,10 +2,9 @@
 //
 
 #include <iostream>
-#include <cstdlib> // Needed for rand() and srand()
-#include <ctime>   // Needed for time()
-#include <vector> //need for vectors
-#include <algorithm> //needed for the random shuffle
+#include <string>
+#include <vector>
+#include <algorithm>
 #include <random>
 
 
@@ -17,9 +16,6 @@ struct Card {
 	bool charge;
 };
 
-bool get_charge(int counter);
-string get_suit();
-char get_value();
 void create_deck(vector <Card*>& flux_deck);
 void shuffle_cards(vector <Card*>& flux_deck);
 void test_shuffle(vector <Card*>& flux_deck); //this function is only for demo purposes
@@ -31,8 +27,7 @@ int get_card_value(char card_value);
 int main()
 {
 
-	// Get a different random number each time the program runs
-	srand(time(0));
+
 	//create a vector of pointers to a card struct
 	//in real life we do not make copies of cards as we play, so it makes sense to use pointers
 	vector<Card*> flux_deck;
@@ -90,20 +85,24 @@ int get_card_value(char the_card_value) {
 	return int_value;
 }
 
-void create_deck(vector <Card*>& flux_deck) {
-	bool charge;
-	string suit;
-	char value;
+void create_deck(vector<Card*>& flux_deck) {
 
-	for (int i = 0; i < 50; i++) {
+	const string suits[] = {
+		"Mercury", "Venus", "Mars", "Jupiter", "Saturn"
+	};
 
-		value = get_value();
-		suit = get_suit();
-		charge = get_charge(i);
+	const string values = "ABCDE";
 
-		//put a new card on the heap and assign it to a pointer
-		Card* theCard = new Card{ value, suit, charge };
-		flux_deck.push_back(theCard);
+	// Generate every possible card combination
+	for (const string& suit : suits) {
+		for (char value : values) {
+
+			// Create a positive card
+			flux_deck.push_back(new Card{ value, suit, true });
+
+			// Create a negative card
+			flux_deck.push_back(new Card{ value, suit, false });
+		}
 	}
 }
 
@@ -120,30 +119,3 @@ void shuffle_cards(vector <Card*>& flux_deck) {
 	std::shuffle(flux_deck.begin(), flux_deck.end(), rng);
 }
 
-//return the value for each card
-char get_value() {
-	char values[5] = { 'A', 'B', 'C', 'D', 'E'};
-	int randomNum = rand() % 5;
-	return values[randomNum];
-}
-
-//return the suit for each card
-string get_suit() {
-	string suits[5] = { "Mercury", "Venus", "Mars", "Jupiter", "Saturn"};
-	// Generate a random number between 0 and 4
-	int randomNum = rand() % 5;
-	return suits[randomNum];
-}
-
-//get the charge for each card
-bool get_charge(int counter) {
-	bool theCharge;
-
-	if (counter % 2 == 0) {
-		theCharge = true;
-	}
-	else {
-		theCharge = false;
-	}
-	return theCharge;
-}

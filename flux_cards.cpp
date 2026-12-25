@@ -6,6 +6,7 @@
 #include <vector>
 #include <algorithm>
 #include <random>
+#include <memory>
 
 
 using namespace std;
@@ -16,10 +17,13 @@ struct Card {
 	bool charge;
 };
 
-void create_deck(vector <Card*>& flux_deck);
-void shuffle_cards(vector <Card*>& flux_deck);
-void test_shuffle(vector <Card*>& flux_deck); //this function is only for demo purposes
-void play_game(vector <Card*>& flux_deck);
+
+using Deck = vector<unique_ptr<Card>>;
+
+void create_deck(Deck& flux_deck);
+void shuffle_cards(Deck& flux_deck);
+void test_shuffle(const Deck& flux_deck);
+void play_game(const Deck& flux_deck);
 int get_card_value(char card_value);
 
 
@@ -30,7 +34,7 @@ int main()
 
 	//create a vector of pointers to a card struct
 	//in real life we do not make copies of cards as we play, so it makes sense to use pointers
-	vector<Card*> flux_deck;
+	Deck flux_deck;
 
 	//populate the vector with cards
 	create_deck(flux_deck);
@@ -46,12 +50,12 @@ int main()
 	play_game(flux_deck);
 }
 
-void play_game(vector <Card*>& flux_deck) {
-	Card* computer_card = flux_deck[0];
-	Card* human_card = flux_deck[1];
+void play_game(const Deck& flux_deck) {
+	const Card& computer_card = *flux_deck[0];
+	const Card& human_card = *flux_deck[1];
 
-	int computer_value = get_card_value(computer_card->value);
-	int human_value = get_card_value(human_card->value);
+	int computer_value = get_card_value(computer_card.value);
+	int human_value = get_card_value(human_card.value);
 	if (computer_value > human_value) {
 		cout << "Computer wins!";
 	}
@@ -85,7 +89,7 @@ int get_card_value(char the_card_value) {
 	return int_value;
 }
 
-void create_deck(vector<Card*>& flux_deck) {
+void create_deck(Deck& flux_deck) {
 
 	const string suits[] = {
 		"Mercury", "Venus", "Mars", "Jupiter", "Saturn"
@@ -98,15 +102,19 @@ void create_deck(vector<Card*>& flux_deck) {
 		for (char value : values) {
 
 			// Create a positive card
-			flux_deck.push_back(new Card{ value, suit, true });
+			flux_deck.push_back(
+				make_unique<Card>(value, suit, true)
+			);
 
 			// Create a negative card
-			flux_deck.push_back(new Card{ value, suit, false });
+			flux_deck.push_back(
+				make_unique<Card>(value, suit, false)
+			);
 		}
 	}
 }
 
-void test_shuffle(vector <Card*>& flux_deck) {
+void test_shuffle(const Deck& flux_deck) {
 	//notice the two different ways of writing the values of the cards
 	for (int i = 0; i < 5; i++) {
 		cout << flux_deck[i]->value << " of " << (*flux_deck[i]).suit << " with a " << (*flux_deck[i]).charge << " charge" << endl;
@@ -114,7 +122,7 @@ void test_shuffle(vector <Card*>& flux_deck) {
 }
 
 //we send in a vector of points - no need to return a value
-void shuffle_cards(vector <Card*>& flux_deck) {
+void shuffle_cards(Deck& flux_deck) {
 	static std::mt19937 rng{ std::random_device{}() };
 	std::shuffle(flux_deck.begin(), flux_deck.end(), rng);
 }

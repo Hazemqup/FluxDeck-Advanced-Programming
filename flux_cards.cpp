@@ -162,6 +162,39 @@ public:
 
         return card;
     }
+
+    // Select a card using a rule-based AI strategy
+    size_t chooseCard(int round) const {
+
+        // Prevent selection from an empty hand
+        if (hand.empty()) {
+            throw logic_error("Cannot choose from an empty hand");
+        }
+
+        // Avoid cards that automatically lose
+        const char risky = (round % 2 == 1) ? 'A' : 'E';
+
+        size_t best = 0;
+
+        // Examine every card in the hand
+        for (size_t i = 0; i < hand.size(); ++i) {
+
+            // Skip risky cards
+            if (hand[i]->getValue() == risky) {
+                continue;
+            }
+
+            // Select the highest-ranked safe card
+            if (hand[best]->getValue() == risky ||
+                hand[i]->rank() > hand[best]->rank()) {
+
+                best = i;
+            }
+        }
+
+        return best;
+    }
+
 };
 
 void play_game(Deck& deck) {
@@ -182,6 +215,14 @@ void play_game(Deck& deck) {
 
     // Only reveal the human player's cards
     human.showHand();
+
+    // Temporary round number for testing
+    const int round = 1;
+
+    cout << "Round " << round << endl;
+
+    // Computer selects its card before human input
+    const size_t computerChoice = computer.chooseCard(round);
 
     // Allow the human player to select a card
     string input;
@@ -219,7 +260,18 @@ void play_game(Deck& deck) {
             << (played->isPositive() ? " (+)" : " (-)")
             << endl;
 
+        // Remove and reveal the computer's selected card
+        auto computerCard = computer.playCard(computerChoice);
+
+        cout << "Computer played: "
+            << computerCard->getValue()
+            << " of " << computerCard->getSuit()
+            << (computerCard->isPositive() ? " (+)" : " (-)")
+            << endl;
+
+        // Display updated player information
         human.showStatus();
+        computer.showStatus();
 
         break;
     }

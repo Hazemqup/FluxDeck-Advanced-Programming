@@ -9,6 +9,7 @@
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include <sstream>
 
 using namespace std;
 
@@ -146,6 +147,21 @@ public:
                 << endl;
         }
     }
+
+    // Return the number of cards in the player's hand
+    size_t handSize() const {
+        return hand.size();
+    }
+
+    // Remove a selected card and transfer ownership
+    unique_ptr<Card> playCard(size_t index) {
+
+        auto card = std::move(hand.at(index));
+
+        hand.erase(hand.begin() + index);
+
+        return card;
+    }
 };
 
 void play_game(Deck& deck) {
@@ -166,6 +182,47 @@ void play_game(Deck& deck) {
 
     // Only reveal the human player's cards
     human.showHand();
+
+    // Allow the human player to select a card
+    string input;
+
+    while (human.handSize() > 0) {
+
+        cout << "Choose a card (1-"
+            << human.handSize() << "): ";
+
+        if (!getline(cin, input)) {
+            cout << "Input closed." << endl;
+            return;
+        }
+
+        istringstream line(input);
+        int choice;
+        char extra;
+
+        // Validate the player's input
+        if (!(line >> choice) || (line >> extra) ||
+            choice < 1 ||
+            static_cast<size_t>(choice) > human.handSize()) {
+
+            cout << "Invalid choice. Try again." << endl;
+            continue;
+        }
+
+        // Convert the player's choice to a vector index
+        auto played = human.playCard(choice - 1);
+
+        // Display the selected card
+        cout << "You played: "
+            << played->getValue()
+            << " of " << played->getSuit()
+            << (played->isPositive() ? " (+)" : " (-)")
+            << endl;
+
+        human.showStatus();
+
+        break;
+    }
 }
 
 int main() {

@@ -8,6 +8,7 @@
 #include <random>
 #include <memory>
 #include <stdexcept>
+#include <utility>
 
 using namespace std;
 
@@ -49,93 +50,97 @@ public:
 };
 
 
-using Deck = vector<unique_ptr<Card>>;
+class Deck {
+private:
+    vector<unique_ptr<Card>> cards;
 
-void create_deck(Deck& flux_deck);
-void shuffle_cards(Deck& flux_deck);
-void test_shuffle(const Deck& flux_deck);
-void play_game(const Deck& flux_deck);
+public:
+    // Constructor generates all 50 unique cards
+    Deck() {
+        const string suits[] = {
+            "Mercury", "Venus", "Mars", "Jupiter", "Saturn"
+        };
+        
+        const string values = "ABCDE";
 
+        for (const string& suit : suits) {
+            for (char value : values) {
 
+                cards.push_back(
+                    make_unique<Card>(value, suit, true)
+                );
 
-int main()
-{
+                cards.push_back(
+                    make_unique<Card>(value, suit, false)
+                );
+            }
+        }
+    }
 
-	// Create a deck using smart pointers for automatic memory management
-	Deck flux_deck;
+    // Shuffle the deck
+    void shuffle() {
+        static mt19937 rng{ random_device{}() };
+        std::shuffle(cards.begin(), cards.end(), rng);
+    }
 
-	//populate the vector with cards
-	create_deck(flux_deck);
+    // Return the number of remaining cards
+    size_t remaining() const {
+        return cards.size();
+    }
 
-	//shuffle the cards
-	cout << "Before Shuffle" << endl;
-	//test with the first few
-	test_shuffle(flux_deck);
+    // Check whether the deck is empty
+    bool empty() const {
+        return cards.empty();
+    }
 
-	shuffle_cards(flux_deck);
-	cout << "After Shuffle" << endl;
-	test_shuffle(flux_deck);
-	play_game(flux_deck);
+    // Draw a card and transfer ownership
+    unique_ptr<Card> draw() {
+
+        if (empty()) {
+            throw out_of_range("Cannot draw from an empty deck");
+        }
+
+        auto card = std::move(cards.back());
+        cards.pop_back();
+
+        return card;
+    }
+};
+
+// Temporary game logic for testing
+void play_game(Deck& deck) {
+
+    auto computer = deck.draw();
+    auto human = deck.draw();
+
+    cout << "Computer: " << computer->getValue()
+        << " of " << computer->getSuit() << endl;
+
+    cout << "Human: " << human->getValue()
+        << " of " << human->getSuit() << endl;
+
+    if (computer->rank() > human->rank()) {
+        cout << "Computer wins!" << endl;
+    }
+    else if (human->rank() > computer->rank()) {
+        cout << "Human wins!" << endl;
+    }
+    else {
+        cout << "A draw!" << endl;
+    }
 }
 
-void play_game(const Deck& flux_deck) {
-	const Card& computer_card = *flux_deck[0];
-	const Card& human_card = *flux_deck[1];
+int main() {
 
-	int computer_value = computer_card.rank();
-	int human_value = human_card.rank();
-	if (computer_value > human_value) {
-		cout << "Computer wins!";
-	}
-	else if (human_value > computer_value) {
-		cout << "Human wins!";
-	}
-	else {
-		cout << "A draw!";
-	}
+    Deck deck;
+
+    cout << "Cards before dealing: "
+        << deck.remaining() << endl;
+
+    deck.shuffle();
+
+    play_game(deck);
+
+    cout << "Cards remaining: "
+        << deck.remaining() << endl;
 }
-
-
-void create_deck(Deck& flux_deck) {
-
-	const string suits[] = {
-		"Mercury", "Venus", "Mars", "Jupiter", "Saturn"
-	};
-
-	const string values = "ABCDE";
-
-	// Generate every possible card combination
-	for (const string& suit : suits) {
-		for (char value : values) {
-
-			// Create a positive card
-			flux_deck.push_back(
-				make_unique<Card>(value, suit, true)
-			);
-
-			// Create a negative card
-			flux_deck.push_back(
-				make_unique<Card>(value, suit, false)
-			);
-		}
-	}
-}
-
-void test_shuffle(const Deck& flux_deck) {
-
-	for (int i = 0; i < 5; i++) {
-
-		cout << flux_deck[i]->getValue()
-			<< " of " << flux_deck[i]->getSuit()
-			<< " with a "
-			<< flux_deck[i]->isPositive()
-			<< " charge" << endl;
-	}
-}
-
-// Shuffle the deck by reference without copying cards
-void shuffle_cards(Deck& flux_deck) {
-	static std::mt19937 rng{ std::random_device{}() };
-	std::shuffle(flux_deck.begin(), flux_deck.end(), rng);
-}
-

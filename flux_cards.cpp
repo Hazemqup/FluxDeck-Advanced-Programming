@@ -107,27 +107,65 @@ public:
     }
 };
 
-// Temporary game logic for testing
+class Player {
+private:
+    string name;
+    vector<unique_ptr<Card>> hand;
+    int score = 0;
+
+public:
+    // Initialise the player's name
+    explicit Player(const string& playerName)
+        : name(playerName) {
+    }
+
+    // Draw a card from the deck
+    void drawCard(Deck& deck) {
+        hand.push_back(deck.draw());
+    }
+
+    // Display the player's hand size and score
+    void showStatus() const {
+        cout << name << " has " << hand.size()
+            << " cards. Score: " << score << endl;
+    }
+
+    // Display the cards held by the player
+    void showHand() const {
+
+        cout << name << "'s hand:" << endl;
+
+        for (size_t i = 0; i < hand.size(); ++i) {
+
+            const Card& card = *hand[i];
+
+            cout << i + 1 << ". "
+                << card.getValue()
+                << " of " << card.getSuit()
+                << (card.isPositive() ? " (+)" : " (-)")
+                << endl;
+        }
+    }
+};
+
 void play_game(Deck& deck) {
 
-    auto computer = deck.draw();
-    auto human = deck.draw();
+    // Create both players
+    Player human("Human");
+    Player computer("Computer");
 
-    cout << "Computer: " << computer->getValue()
-        << " of " << computer->getSuit() << endl;
+    // Deal five cards to each player
+    for (int i = 0; i < 5; ++i) {
+        human.drawCard(deck);
+        computer.drawCard(deck);
+    }
 
-    cout << "Human: " << human->getValue()
-        << " of " << human->getSuit() << endl;
+    // Display player information
+    human.showStatus();
+    computer.showStatus();
 
-    if (computer->rank() > human->rank()) {
-        cout << "Computer wins!" << endl;
-    }
-    else if (human->rank() > computer->rank()) {
-        cout << "Human wins!" << endl;
-    }
-    else {
-        cout << "A draw!" << endl;
-    }
+    // Only reveal the human player's cards
+    human.showHand();
 }
 
 int main() {

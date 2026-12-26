@@ -7,14 +7,45 @@
 #include <algorithm>
 #include <random>
 #include <memory>
-
+#include <stdexcept>
 
 using namespace std;
 
-struct Card {
+class Card {
+private:
 	char value;
 	string suit;
 	bool charge;
+
+public:
+	// Constructor to initialise a card
+	Card(char letter, const string& planet, bool positive)
+		: value(letter), suit(planet), charge(positive) {
+
+		if (value < 'A' || value > 'E') {
+			throw invalid_argument("Card value must be A to E");
+		}
+	}
+
+	// Return the card letter
+	char getValue() const {
+		return value;
+	}
+
+	// Return the planet
+	const string& getSuit() const {
+		return suit;
+	}
+
+	// Return the card charge
+	bool isPositive() const {
+		return charge;
+	}
+
+	// Convert the letter into a numerical value
+	int rank() const {
+		return value - 'A' + 1;
+	}
 };
 
 
@@ -24,16 +55,13 @@ void create_deck(Deck& flux_deck);
 void shuffle_cards(Deck& flux_deck);
 void test_shuffle(const Deck& flux_deck);
 void play_game(const Deck& flux_deck);
-int get_card_value(char card_value);
 
 
 
 int main()
 {
 
-
-	//create a vector of pointers to a card struct
-	//in real life we do not make copies of cards as we play, so it makes sense to use pointers
+	// Create a deck using smart pointers for automatic memory management
 	Deck flux_deck;
 
 	//populate the vector with cards
@@ -54,8 +82,8 @@ void play_game(const Deck& flux_deck) {
 	const Card& computer_card = *flux_deck[0];
 	const Card& human_card = *flux_deck[1];
 
-	int computer_value = get_card_value(computer_card.value);
-	int human_value = get_card_value(human_card.value);
+	int computer_value = computer_card.rank();
+	int human_value = human_card.rank();
 	if (computer_value > human_value) {
 		cout << "Computer wins!";
 	}
@@ -67,27 +95,6 @@ void play_game(const Deck& flux_deck) {
 	}
 }
 
-int get_card_value(char the_card_value) {
-	int int_value;
-	switch (the_card_value) {
-	case 'A':
-		int_value = 1 ;
-		break;
-	case 'B':
-		int_value = 2;
-		break;
-	case 'C':
-		int_value = 3;
-		break;
-	case 'D':
-		int_value = 4;
-		break;
-	case 'E':
-		int_value = 5;
-		break;
-	}
-	return int_value;
-}
 
 void create_deck(Deck& flux_deck) {
 
@@ -115,13 +122,18 @@ void create_deck(Deck& flux_deck) {
 }
 
 void test_shuffle(const Deck& flux_deck) {
-	//notice the two different ways of writing the values of the cards
+
 	for (int i = 0; i < 5; i++) {
-		cout << flux_deck[i]->value << " of " << (*flux_deck[i]).suit << " with a " << (*flux_deck[i]).charge << " charge" << endl;
+
+		cout << flux_deck[i]->getValue()
+			<< " of " << flux_deck[i]->getSuit()
+			<< " with a "
+			<< flux_deck[i]->isPositive()
+			<< " charge" << endl;
 	}
 }
 
-//we send in a vector of points - no need to return a value
+// Shuffle the deck by reference without copying cards
 void shuffle_cards(Deck& flux_deck) {
 	static std::mt19937 rng{ std::random_device{}() };
 	std::shuffle(flux_deck.begin(), flux_deck.end(), rng);

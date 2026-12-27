@@ -293,6 +293,54 @@ void applyStage2(const Card& humanCard,
         << endl;
 }
 
+// Stage 3: Determine the final winner of the round
+void applyStage3(int round, int humanRank, int computerRank,
+    const Card& humanCard, const Card& computerCard,
+    Player& human, Player& computer) {
+
+    // Compare the adjusted card ranks
+    bool humanWins = humanRank > computerRank;
+
+    // Check whether both ranks are equal
+    if (humanRank == computerRank) {
+
+        // Equal ranks and identical charges
+        if (humanCard.isPositive() == computerCard.isPositive()) {
+
+            human.addPoint();
+            computer.addPoint();
+
+            cout << "Stage 3 draw. Both players gain 1 point."
+                << endl;
+
+            return;
+        }
+
+        // Positive wins even rounds
+        // Negative wins odd rounds
+        const bool positiveWins = (round % 2 == 0);
+
+        humanWins = (humanCard.isPositive() == positiveWins);
+
+        cout << (positiveWins ? "Positive" : "Negative")
+            << " charge wins the tie." << endl;
+    }
+
+    // Award a point to the winner
+    if (humanWins) {
+
+        human.addPoint();
+
+        cout << "Human wins the round. +1 point." << endl;
+    }
+    else {
+
+        computer.addPoint();
+
+        cout << "Computer wins the round. +1 point." << endl;
+    }
+}
+
 void play_game(Deck& deck) {
 
     // Create both players
@@ -388,6 +436,17 @@ void play_game(Deck& deck) {
             // Display updated ranks
             cout << "After Stage 2: Human " << humanRank
                 << ", Computer " << computerRank << endl;
+
+            // Apply Stage 3 and determine the round winner
+            applyStage3(
+                round,
+                humanRank,
+                computerRank,
+                *played,
+                *computerCard,
+                human,
+                computer
+            );
         }
 
         // Display updated player information
@@ -400,6 +459,7 @@ void play_game(Deck& deck) {
 
 int main() {
 
+    
     Deck deck;
 
     cout << "Cards before dealing: "

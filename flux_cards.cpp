@@ -50,6 +50,10 @@ public:
 	}
 };
 
+// Circular planet order used for deck creation and Stage 2
+const string planets[] = {
+    "Mercury", "Venus", "Mars", "Jupiter", "Saturn"
+};
 
 class Deck {
 private:
@@ -58,13 +62,10 @@ private:
 public:
     // Constructor generates all 50 unique cards
     Deck() {
-        const string suits[] = {
-            "Mercury", "Venus", "Mars", "Jupiter", "Saturn"
-        };
         
         const string values = "ABCDE";
 
-        for (const string& suit : suits) {
+        for (const string& suit : planets) {
             for (char value : values) {
 
                 cards.push_back(
@@ -241,6 +242,57 @@ bool applyStage1(int round, int& humanRank, int& computerRank,
     return true;
 }
 
+// Find the position of a planet in the circular order
+int planetIndex(const string& suit) {
+
+    for (int i = 0; i < 5; ++i) {
+
+        if (planets[i] == suit) {
+            return i;
+        }
+    }
+
+    throw invalid_argument("Unknown planet");
+}
+
+// Stage 2: Compare planetary relationships
+void applyStage2(const Card& humanCard,
+    const Card& computerCard,
+    int& humanRank,
+    int& computerRank) {
+
+    // Find each planet's position
+    int h = planetIndex(humanCard.getSuit());
+    int c = planetIndex(computerCard.getSuit());
+
+    // Calculate the circular distance between planets
+    int gap = (c - h + 5) % 5;
+
+    // Identical planets receive no bonus
+    if (gap == 0) {
+        cout << "Same planet. No bonus." << endl;
+        return;
+    }
+
+    // Determine the winner and bonus
+    bool humanWins = gap <= 2;
+    int bonus = humanWins ? gap : 5 - gap;
+
+    // Apply the bonus to the winning card
+    if (humanWins) {
+        humanRank += bonus;
+    }
+    else {
+        computerRank += bonus;
+    }
+
+    // Display the planetary outcome
+    cout << (humanWins ? "Human" : "Computer")
+        << (bonus == 1 ? " narrow win (+1)"
+            : " decisive win (+2)")
+        << endl;
+}
+
 void play_game(Deck& deck) {
 
     // Create both players
@@ -325,10 +377,17 @@ void play_game(Deck& deck) {
         // Continue if neither player automatically loses
         if (!roundOver) {
 
+            // Display Stage 1 results
             cout << "Adjusted ranks: Human " << humanRank
                 << ", Computer " << computerRank << endl;
 
-            cout << "Continue to Stage 2." << endl;
+            // Apply Stage 2 planetary relationships
+            applyStage2(*played, *computerCard,
+                humanRank, computerRank);
+
+            // Display updated ranks
+            cout << "After Stage 2: Human " << humanRank
+                << ", Computer " << computerRank << endl;
         }
 
         // Display updated player information

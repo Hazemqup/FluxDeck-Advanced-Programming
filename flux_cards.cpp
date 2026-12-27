@@ -125,6 +125,11 @@ public:
         hand.push_back(deck.draw());
     }
 
+    // Award one point to the player
+    void addPoint() {
+        ++score;
+    }
+
     // Display the player's hand size and score
     void showStatus() const {
         cout << name << " has " << hand.size()
@@ -197,6 +202,45 @@ public:
 
 };
 
+// Stage 1: Adjust card values based on the round number
+bool applyStage1(int round, int& humanRank, int& computerRank,
+    Player& human, Player& computer) {
+
+    // Odd rounds decrease values, even rounds increase values
+    const int change = (round % 2 == 1) ? -1 : 1;
+
+    humanRank += change;
+    computerRank += change;
+
+    // Check whether either card is outside the valid range
+    const bool humanOut = humanRank < 1 || humanRank > 5;
+    const bool computerOut = computerRank < 1 || computerRank > 5;
+
+    // Both players are outside the valid range
+    if (humanOut && computerOut) {
+        cout << "Stage 1 draw. No points." << endl;
+    }
+
+    // Human automatically loses
+    else if (humanOut) {
+        computer.addPoint();
+        cout << "Computer wins Stage 1. +1 point." << endl;
+    }
+
+    // Computer automatically loses
+    else if (computerOut) {
+        human.addPoint();
+        cout << "Human wins Stage 1. +1 point." << endl;
+    }
+
+    // Both cards remain valid
+    else {
+        return false;
+    }
+
+    return true;
+}
+
 void play_game(Deck& deck) {
 
     // Create both players
@@ -268,6 +312,24 @@ void play_game(Deck& deck) {
             << " of " << computerCard->getSuit()
             << (computerCard->isPositive() ? " (+)" : " (-)")
             << endl;
+
+        // Store numerical values without changing the original cards
+        int humanRank = played->rank();
+        int computerRank = computerCard->rank();
+
+        // Apply Stage 1 rules
+        bool roundOver = applyStage1(
+            round, humanRank, computerRank, human, computer
+        );
+
+        // Continue if neither player automatically loses
+        if (!roundOver) {
+
+            cout << "Adjusted ranks: Human " << humanRank
+                << ", Computer " << computerRank << endl;
+
+            cout << "Continue to Stage 2." << endl;
+        }
 
         // Display updated player information
         human.showStatus();

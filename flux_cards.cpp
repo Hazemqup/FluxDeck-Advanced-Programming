@@ -90,6 +90,24 @@ public:
 		return cards.size();
 	}
 
+	// Recycle discarded cards when the deck is empty
+	void recycle(vector<unique_ptr<Card>>& discardPile) {
+
+		// Only recycle when necessary
+		if (!empty() || discardPile.empty()) {
+			return;
+		}
+
+		// Transfer discarded cards back into the deck
+		cards.swap(discardPile);
+
+		// Shuffle the recycled cards
+		shuffle();
+
+		cout << "Deck empty. Recycled and shuffled "
+			<< cards.size() << " cards." << endl;
+	}
+
 	// Check whether the deck is empty
 	bool empty() const {
 		return cards.empty();
@@ -356,8 +374,8 @@ void play_game(Deck& deck) {
 	// Store cards that have already been played
 	vector<unique_ptr<Card>> discardPile;
 
-	// Temporary three-round game loop
-	for (int round = 1; round <= 3; ++round) {
+	// Temporary round limit for testing deck recycling
+	for (int round = 1; round <= 21; ++round) {
 
 		cout << "\nRound " << round << endl;
 
@@ -459,6 +477,9 @@ void play_game(Deck& deck) {
 			// Draw replacement cards
 			human.drawCard(deck);
 			computer.drawCard(deck);
+
+			// Recycle discarded cards if the deck is exhausted
+			deck.recycle(discardPile);
 
 			// Display updated scores and hand sizes
 			human.showStatus();

@@ -533,18 +533,61 @@ void play_game(Deck& deck) {
 
 } // End of play_game
 
+// Display the game instructions
+void showInstructions() {
+	cout << "\n=== HOW TO PLAY ===\n"
+		<< "Choose a card by typing its number (1-5).\n"
+		<< "A to E are worth 1 to 5. Odd rounds subtract 1 from both ranks.\n"
+		<< "Even rounds add 1. Going outside 1-5 loses the round.\n"
+		<< "If both go out, nobody scores.\n"
+		<< "Planet order: Mercury, Venus, Mars, Jupiter, Saturn, then Mercury.\n"
+		<< "Beat the next planet for +1 rank or the second next for +2.\n"
+		<< "The higher final rank wins a point. On a tie, negative wins\n"
+		<< "odd rounds and positive wins even rounds. Matching charges\n"
+		<< "on tied ranks give both players a point.\n"
+		<< "First to 10 wins. Reaching 10 together is a draw.\n";
+}
+
 int main() {
+	bool played = false;
+	string choice;
 
+	// Display the menu until the user exits
+	while (true) {
 
-	Deck deck;
+		cout << "\n=== FLUX CARDS ===\n"
+			<< (played ? "1. Play again\n" : "1. Start game\n")
+			<< "2. How to play\n"
+			<< "3. Exit\n"
+			<< "Choose an option (1-3): ";
 
-	cout << "Cards before dealing: "
-		<< deck.remaining() << endl;
+		// Exit safely if input closes or option 3 is selected
+		if (!getline(cin, choice) || choice == "3") {
+			break;
+		}
 
-	deck.shuffle();
+		// Display instructions
+		if (choice == "2") {
+			showInstructions();
+		}
 
-	play_game(deck);
+		// Start a new game with a fresh deck
+		else if (choice == "1") {
+			Deck deck;
+			deck.shuffle();
+			play_game(deck);
 
-	cout << "Cards remaining: "
-		<< deck.remaining() << endl;
+			if (!cin) break;
+
+			played = true;
+		}
+
+		// Reject invalid menu options
+		else {
+			cout << "Invalid option. Enter 1, 2 or 3.\n";
+		}
+	}
+
+	cout << "Thanks for playing!\n";
+	return 0;
 }

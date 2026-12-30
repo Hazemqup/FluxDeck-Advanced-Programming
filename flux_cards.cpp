@@ -144,6 +144,11 @@ public:
 		hand.push_back(deck.draw());
 	}
 
+	// Return the player's current score
+	int getScore() const {
+		return score;
+	}
+
 	// Award one point to the player
 	void addPoint() {
 		++score;
@@ -374,8 +379,14 @@ void play_game(Deck& deck) {
 	// Store cards that have already been played
 	vector<unique_ptr<Card>> discardPile;
 
-	// Temporary round limit for testing deck recycling
-	for (int round = 1; round <= 21; ++round) {
+	// Define the winning score
+	const int winningScore = 10;
+
+	// Continue until either player reaches the winning score
+	for (int round = 1;
+		human.getScore() < winningScore &&
+		computer.getScore() < winningScore;
+		++round) {
 
 		cout << "\nRound " << round << endl;
 
@@ -496,6 +507,29 @@ void play_game(Deck& deck) {
 		} // End of input validation loop
 
 	} // End of round loop
+
+// Display the final scoreboard
+	cout << "\n=== FINAL SCORE ===" << endl;
+
+	cout << "Human: "
+		<< human.getScore() << endl;
+
+	cout << "Computer: "
+		<< computer.getScore() << endl;
+
+	// Determine the overall winner
+	if (human.getScore() == computer.getScore()) {
+
+		cout << "The game ends in a draw!" << endl;
+	}
+	else if (human.getScore() > computer.getScore()) {
+
+		cout << "You win the game!" << endl;
+	}
+	else {
+
+		cout << "Computer wins the game!" << endl;
+	}
 
 } // End of play_game
 
